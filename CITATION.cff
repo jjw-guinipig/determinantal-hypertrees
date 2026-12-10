@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this Lean formalization, please cite it using the metadata below."
+type: software
+title: "Cohen–Lenstra statistics for determinantal 2-hypertrees: Lean formalization"
+authors:
+  - family-names: Jung
+    given-names: Jiwan
+license: Apache-2.0
