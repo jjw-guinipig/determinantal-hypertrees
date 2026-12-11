@@ -6,3 +6,13 @@ authors:
   - family-names: Jung
     given-names: Jiwan
 license: Apache-2.0
+references:
+  - type: article
+    title: "Cohen–Lenstra statistics for determinantal 2-hypertrees"
+    authors:
+      - family-names: Jung
+        given-names: Jiwan
+    identifiers:
+      - type: doi
+        value: 10.48550/arXiv.2612.16909
+    url: "https://arxiv.org/abs/2612.16909"
