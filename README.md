@@ -12,8 +12,8 @@ For a fixed number $u$ of added oriented triangles, assume their ordered tuple $
 
 | | Conclusion | Necessary and sufficient condition over $\mathbb F_p$ |
 | --- | --- | --- |
-| Theorem A(a) | The $p$-primary first homology after adjoining $\Sigma$ has the parameter-$u$ Cohen–Lenstra limit. | $\Pr(\operatorname{rank} B_\Sigma=u)\to1$ |
-| Theorem A(b) | Given $T_n$, the joint law of the boundary classes approaches the product uniform law on its $p$-primary homology, in expected total variation. | $\Pr(\operatorname{rank}(B_\Sigma-B_{\Sigma'})=u)\to1$, where $\Sigma'$ is an independent copy of $\Sigma$. |
+| Theorem A(a) | The $p$-primary first homology after adjoining $\Sigma$ has the parameter-$u$ Cohen–Lenstra limit. | $\Pr(\mathrm{rank} B_\Sigma=u)\to1$ |
+| Theorem A(b) | Given $T_n$, the joint law of the boundary classes approaches the product uniform law on its $p$-primary homology, in expected total variation. | $\Pr(\mathrm{rank}(B_\Sigma-B_{\Sigma'})=u)\to1$, where $\Sigma'$ is an independent copy of $\Sigma$. |
 
 Taking $u=0$ settles the Kahle–Newman conjecture for every odd prime.
 
