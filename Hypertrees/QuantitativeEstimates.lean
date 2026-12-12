@@ -268,8 +268,10 @@ private theorem gaussian_eventually_unit_fourth {g : ℝ} (hg : 0 < g) :
       mul_le_mul (gaussian_fourth hb hN) hsmall (Real.exp_pos _).le (by positivity)
     _ = _ := by dsimp [N]; field_simp <;> ring
 
-private theorem envelope_gaussian {ε : ℝ} (hε : 0 < ε)
-    (hsmall : 4 * ((Fintype.card G : ℝ) * ε + (Fintype.card G : ℝ)^2 * ε^2) ≤ 1) :
+private theorem envelope_gaussian_of_envelope {ε : ℝ} (hε : 0 < ε)
+    (hEnvelope : ∀ δ : ℝ, 0 < δ → ∀ᶠ n : ℕ in atTop,
+      analyticEnvelope (smallCharacterSet n G ε) ≤
+        Real.exp (δ * ((n : ℝ) + 1)^2)) :
     ∃ d : ℝ, 0 < d ∧ ∀ᶠ n : ℕ in atTop,
       analyticEnvelope (smallCharacterSet n G ε) / (2 : ℝ)^(smallCharacterDegreeCutoff n G ε)
         ≤ 2 * Real.exp (-d*((n : ℝ)+1)^2) := by
@@ -279,7 +281,7 @@ private theorem envelope_gaussian {ε : ℝ} (hε : 0 < ε)
   have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hd : 0 < d := by dsimp [d]; positivity
   refine ⟨d, hd, ?_⟩
-  filter_upwards [analyticEnvelope_eventually_le (G := G) hε.le hsmall hd] with n hn
+  filter_upwards [hEnvelope d hd] with n hn
   let K := smallCharacterDegreeCutoff n G ε
   have hfloor : α*((n : ℝ)+1)^2 ≤ (K : ℝ)+1 := (Nat.lt_floor_add_one _).le
   have hpow : (2 : ℝ)^K = Real.exp ((K : ℝ)*Real.log 2) := by
@@ -296,10 +298,18 @@ private theorem envelope_gaussian {ε : ℝ} (hε : 0 < ε)
       rw [sub_eq_add_neg,Real.exp_add,Real.exp_log (by norm_num : (0 : ℝ) < 2)]
       simp only [neg_mul]
 
-/-- Lemma 3.2, the total regular mass. The far-character estimate is already
-available independently as farRegularMass_eventually_le. -/
-theorem regular_mass_fourth {p : ℕ} [Fact p.Prime] [DecidableEq G]
-    (hG : IsAddPGroup p G) (hq : 2 ≤ Fintype.card G) :
+/-- The quantitative regular-mass conclusion from the two analytic inputs.
+The constant is uniform over fixed regularity thresholds; the eventual index
+may depend on the threshold. This theorem does not choose an analytic route. -/
+theorem regular_mass_fourth_of_envelope_and_far {p : ℕ} [Fact p.Prime] [DecidableEq G]
+    (hq : 2 ≤ Fintype.card G)
+    (hEnvelope : ∀ δ : ℝ, 0 < δ → ∀ᶠ n : ℕ in atTop,
+      analyticEnvelope (smallCharacterSet n G (analyticRadius G)) ≤
+        Real.exp (δ * ((n : ℝ) + 1)^2))
+    (hFar : ∀ ρ : ℝ, 0 < ρ → ρ ≤ 1/8 →
+      ∃ g : ℝ, 0 < g ∧ ∀ᶠ n : ℕ in atTop,
+        farRegularMass p ρ (analyticRadius G) n G ≤
+          Real.exp (-g * ((n : ℝ) + 1)^2)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ ρ : ℝ, 0 < ρ → ρ ≤ 1/8 → ∀ᶠ n : ℕ in atTop,
       |regularMass p ρ n G - 1| ≤ C / ((n : ℝ)+1)^4 := by
   let ε := analyticRadius G
@@ -307,14 +317,13 @@ theorem regular_mass_fourth {p : ℕ} [Fact p.Prime] [DecidableEq G]
   let b := characterTailRate ε / 2
   have hb : 0 < b := half_pos (characterTailRate_pos hε)
   obtain ⟨C,hC,hcoeff⟩ := coefficient_sum_fourth (G := G)
-  obtain ⟨d,hd,henv⟩ := envelope_gaussian (G := G) hε analyticRadius_small
+  obtain ⟨d,hd,henv⟩ := envelope_gaussian_of_envelope (G := G) hε hEnvelope
   refine ⟨C + 4/b^2 + 2*(4/d^2) + 1, by positivity, ?_⟩
   intro ρ hρ hρsmall
-  let g := regularDefectGap G ε ρ / 32
-  have hg : 0 < g := div_pos (regularDefectGap_pos hε hρ) (by norm_num)
+  obtain ⟨g, hg, hfar⟩ := hFar ρ hρ hρsmall
   filter_upwards [eventually_ge_atTop (3 : ℕ), henv,
     eventually_discarded_low_error_le (G := G) hε,
-    farRegularMass_eventually_le hG hρ hε, gaussian_eventually_unit_fourth hg]
+    hfar, gaussian_eventually_unit_fourth hg]
     with n hn he hbad hfar hunit
   let N := (n : ℝ)+1
   let K := smallCharacterDegreeCutoff n G ε
@@ -336,7 +345,7 @@ theorem regular_mass_fourth {p : ℕ} [Fact p.Prime] [DecidableEq G]
   have hb' := hbad.trans (gaussian_fourth hb hN)
   have hf : farRegularMass p ρ ε n G ≤ 1/N^4 := by
     apply le_trans hfar
-    simpa only [g,neg_div,N] using hunit
+    simpa only [N] using hunit
   have herr := restricted_weight_error U hq K
   change |m-1| ≤ (∑ k ∈ Finset.Ico 1 (K+1), meanCoefficient n k G) + _ + _ at herr
   change _ * BinomialPrefixBound.binomialPrefix _ K _ ≤ _ at hb'
@@ -365,6 +374,21 @@ theorem regular_mass_fourth {p : ℕ} [Fact p.Prime] [DecidableEq G]
           _ ≤ E + 1/N^4 := add_le_add (abs_le.mp herr').2 hf
     _ = (C + 4/b^2 + 2*(4/d^2) + 1)/N^4 := by
       simp only [E, add_div, mul_div_assoc]
+
+/-- Lemma 3.2 via the existing finite-cochain analytic estimates. -/
+theorem regular_mass_fourth {p : ℕ} [Fact p.Prime] [DecidableEq G]
+    (hG : IsAddPGroup p G) (hq : 2 ≤ Fintype.card G) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ ρ : ℝ, 0 < ρ → ρ ≤ 1/8 → ∀ᶠ n : ℕ in atTop,
+      |regularMass p ρ n G - 1| ≤ C / ((n : ℝ)+1)^4 := by
+  apply regular_mass_fourth_of_envelope_and_far (p := p) hq
+  · intro δ hδ
+    exact analyticEnvelope_eventually_le
+      (analyticRadius_pos (G := G)).le analyticRadius_small hδ
+  · intro ρ hρ _hρsmall
+    refine ⟨regularDefectGap G (analyticRadius G) ρ / 32,
+      div_pos (regularDefectGap_pos (analyticRadius_pos (G := G)) hρ) (by norm_num), ?_⟩
+    simpa only [neg_div] using
+      (farRegularMass_eventually_le hG hρ (analyticRadius_pos (G := G)))
 
 end Hypertrees.QuantitativeEstimates
 

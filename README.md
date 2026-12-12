@@ -2,7 +2,7 @@
 
 The Lean development here accompanies Jiwan Jung’s paper *Cohen–Lenstra statistics for determinantal 2-hypertrees* ([arXiv:2612.16909](https://arxiv.org/abs/2612.16909)). It gives kernel-checked proofs of Theorem A, Corollary B, Proposition 3.1, and the quantitative estimates in Lemmas 3.2 and 4.1.
 
-These are complete formal proofs of the listed statements, not a line-by-line formalization of every argument in the manuscript. The finite cochain route reaches the main results in Lean; the graphon route in §4.1 is only partially formalized, as described below. The axiom audit permits only `propext`, `Classical.choice`, and `Quot.sound`.
+These are complete formal proofs of the listed statements, not a line-by-line formalization of every argument in the manuscript. The finite cochain route reaches the main results in Lean. Version 1.0.1 also completes the compact-cut/upper-Laplace graphon route in §4.1 through the quantitative regular-mass estimate, including the manuscript's triangle-distribution regularity. The actual cut quotient, compactness, continuity, entropy rate, and empirical upper large-deviation bound are proved; none is an unproved input to the final estimate. The axiom audit permits only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## One triangle, two rank tests
 
@@ -32,11 +32,78 @@ In Corollary B the faces are drawn without replacement and oriented by vertex or
 
 ## Quantitative estimates
 
-Lemma 4.1 bounds the sum of the positive-degree coefficients of the mean determinant polynomial up to a fixed quadratic cutoff by $O_G(n^{-4})$. Lemma 3.2 gives $M_n(\mathcal R)=1+O_G(n^{-4})$ for each sufficiently small fixed regularity threshold. The Lean proofs of these two estimates use finite cochain estimates. [Lean statements and proofs](Hypertrees/QuantitativeEstimates.lean)
+Lemma 4.1 bounds the sum of the positive-degree coefficients of the mean determinant polynomial up to a fixed quadratic cutoff by $O_G(n^{-4})$. Lemma 3.2 gives $M_n(\mathcal R)=1+O_G(n^{-4})$ for each sufficiently small fixed regularity threshold. The original proofs use finite cochain estimates. Version 1.0.1 adds an independent graphon proof of the regular-mass estimate and shares the finite coefficient assembly between the two routes. [Finite statements and assembly](Hypertrees/QuantitativeEstimates.lean) · [Graphon endpoint](Hypertrees/Manuscript/GraphonCutRegularMass.lean)
 
 At the end of the proof of Proposition 3.1, the expected number of surjections to a fixed finite abelian $p$-group differs from one by $O_{G,\delta}(n^{-2+\delta})$ for $0<\delta<1$. For $G=\mathbb F_p$ the error is $O_p(n^{-2})$. The source includes both proofs for odd primes and the actual primary homology, with $n+1$ vertices in the Lean indexing. [Surjection moment rates](Hypertrees/Manuscript/SurjectionMomentRates.lean)
 
-The graphon modules treat measurable probability-valued kernels, convolution, the almost-everywhere entropy equality case, and the cubic obstruction for a nonzero idempotent character kernel. The compact-family theorem takes compactness and lower semicontinuity as hypotheses. An end-to-end proof of §4.1 by the graphon route still requires the cut-topology and large-deviation results for the empirical cochain law, together with the small-character envelope argument. [Convolution](Hypertrees/Manuscript/GraphonConvolution.lean) · [Cubic obstruction](Hypertrees/Manuscript/GraphonTrace.lean)
+### The compact-cut graphon route
+
+The space `Graphon.Cut.Space` consists of actual measurable probability-valued kernels on the unit interval satisfying the orientation symmetry $W_g(x,y)=W_{-g}(y,x)$, modulo zero relabeling cut distance. Relabelings are measure-preserving measurable equivalences. The cut norm takes the maximum over the finitely many label coordinates. The space is proved complete and totally bounded, hence compact; a formal completion is not substituted for actual kernels. The entropy rate `rateQ` is the descended integral $I(W)=\frac12\int D(W(x,y)\Vert\mathrm{Unif}(G))\,dx\,dy$.
+
+For a cochain on $N=n+1$ vertices, `empirical f` is its actual interval step kernel with uniform diagonal cells. Exact identities connect its nontrivial character-operator norm, cubic trace, $\Phi$, and smoothed logarithmic functional to the finite quantities. Uniform diagonal completion preserves the nontrivial character matrix exactly; the union of the diagonal cells has total area $1/N$ and is accounted for explicitly.
+
+The modules below give the dependency order. Finite weak regularity, finite entropy counting, determinant comparisons, and the coefficient estimates are reused as proved combinatorial inputs. The space, analytic operators, continuum estimates, and upper Laplace theorem are constructed and proved in these modules.
+
+| Stage | Main files and results |
+| --- | --- |
+| Actual cut metric and relabeling quotient | [GraphonCutMetric](Hypertrees/Manuscript/GraphonCutMetric.lean) |
+| Realization of cut-Cauchy limits and completeness | [GraphonWeakCompact](Hypertrees/Manuscript/GraphonWeakCompact.lean), [GraphonCutComplete](Hypertrees/Manuscript/GraphonCutComplete.lean) |
+| Interval step embedding, density, and genuine cell relabelings | [GraphonStep](Hypertrees/Manuscript/GraphonStep.lean), [GraphonStepDensity](Hypertrees/Manuscript/GraphonStepDensity.lean), [GraphonStepRelabel](Hypertrees/Manuscript/GraphonStepRelabel.lean) |
+| Compact step families and total boundedness | [GraphonStepCompact](Hypertrees/Manuscript/GraphonStepCompact.lean), [GraphonStepCanonical](Hypertrees/Manuscript/GraphonStepCanonical.lean), [GraphonCutCompact](Hypertrees/Manuscript/GraphonCutCompact.lean): `Cut.spaceCompact` |
+| Actual $L^2$ integral operators and exact finite norms | [GraphonOperator](Hypertrees/Manuscript/GraphonOperator.lean), [GraphonStepOperator](Hypertrees/Manuscript/GraphonStepOperator.lean) |
+| Cut continuity of operator norm, cubic trace, $\Phi$, and positive-smoothed logarithmic weight | [GraphonOperatorCut](Hypertrees/Manuscript/GraphonOperatorCut.lean), [GraphonTraceContinuity](Hypertrees/Manuscript/GraphonTraceContinuity.lean), [GraphonPhiContinuity](Hypertrees/Manuscript/GraphonPhiContinuity.lean), [GraphonSmoothedLogContinuity](Hypertrees/Manuscript/GraphonSmoothedLogContinuity.lean) |
+| Entropy averaging, quotient descent, and lower semicontinuity | [GraphonEntropyAverage](Hypertrees/Manuscript/GraphonEntropyAverage.lean), [GraphonRateCut](Hypertrees/Manuscript/GraphonRateCut.lean): `lowerSemicontinuous_rateQ` |
+| Empirical upper Laplace and closed-set upper LDP | [GraphonLaplaceFinite](Hypertrees/Manuscript/GraphonLaplaceFinite.lean), [GraphonLaplace](Hypertrees/Manuscript/GraphonLaplace.lean): `empirical_laplace_upper`, `empirical_closed_upper` |
+| Small-character entropy comparison and actual analytic envelope | [GraphonEntropyComparison](Hypertrees/Manuscript/GraphonEntropyComparison.lean), [GraphonCutAnalyticEnvelope](Hypertrees/Manuscript/GraphonCutAnalyticEnvelope.lean) |
+| Uniform far-character smoothing and actual Gaussian far mass | [GraphonFarSmoothing](Hypertrees/Manuscript/GraphonFarSmoothing.lean), [GraphonFarSet](Hypertrees/Manuscript/GraphonFarSet.lean), [GraphonCutFarMass](Hypertrees/Manuscript/GraphonCutFarMass.lean) |
+| Quantitative assembly and literal triangle regularity | [GraphonCutRegularMass](Hypertrees/Manuscript/GraphonCutRegularMass.lean), [GraphonRegularityBridge](Hypertrees/Manuscript/GraphonRegularityBridge.lean) |
+
+The upper Laplace theorem concerns the actual uniform cochain law. For every closed set $K$, continuous potential $\Psi$, real $b$ with $\Psi\le I+b$ on $K$, and $\varepsilon>0$, it proves, eventually,
+
+$$
+\mathbb E\!\left[\mathbf 1_{\{W_f\in K\}}\exp\bigl(N^2\Psi(W_f)\bigr)\right]
+\le \exp\bigl((b+\varepsilon)N^2\bigr).
+$$
+
+The closed-set upper LDP is the zero-potential specialization. No lower LDP bound is needed or claimed.
+
+For the small-character branch, the actual integral operators give
+
+$$
+\Phi(W)\le 4\bigl(|G|\omega+|G|^2\omega^2\bigr)I(W)
+\quad\text{when}\quad
+\max_{\chi\ne0}\|T_\chi(W)\|\le\omega.
+$$
+
+At a sufficiently small fixed radius this is $\Phi\le I$. Applying the upper Laplace theorem on the closed norm sublevel set proves the analytic envelope used by the coefficient assembly. This proof does not call the older finite asymptotic envelope theorem.
+
+For the far-character branch, a squared character energy at least $\eta^2$ and cubic trace at most $1-\tau$, with $\tau>0$, imply the actual continuum residual bound
+
+$$
+\int\sum_g\bigl(W_g-(W*W)_g\bigr)^2
+\ge \frac{(\eta^2\tau/3)^2}{|G|}.
+$$
+
+Positive smoothing converts it into a uniform entropy gap on the closed far set. The upper Laplace theorem and the deterministic determinant comparison give, for every $\rho,\eta>0$, an eventual bound $\operatorname{farRegularMass}\le\exp(-gN^2/64)$, where `GraphonCutFarMass.gap G η ρ` is explicitly positive. This quantitative choice of the smoothing parameter strengthens the manuscript's compactness selection step; the proof does not need a separate lower-semicontinuity theorem for the singular extended relative-entropy defect.
+
+The final declarations are
+
+```lean
+Graphon.regular_mass_fourth_via_cut_laplace
+Graphon.triangle_regular_mass_fourth_via_cut_laplace
+```
+
+For a finite abelian $p$-group $G$ with $|G|\ge2$, the first proves
+
+$$
+\exists C\ge0\;\forall\,0<\rho\le\tfrac18,\qquad
+|\operatorname{regularMass}(p,\rho,n,G)-1|\le C/(n+1)^4
+\quad\text{eventually in }n.
+$$
+
+The second gives the corresponding assertion for `triangleRegularMass`, the manuscript's condition on the triangle law and every maximal subgroup, for $0<\rho\le1/4$. The proved regularity sandwich transports the same constant. In each assertion $C$ is independent of $\rho$; the eventual starting index may depend on $\rho$. Compactness, continuity, the upper LDP, and the two analytic estimates are proved dependencies, not hypotheses of these final declarations.
+
+The earlier quantitative measurable-kernel alternative remains available in [GraphonRegularMass](Hypertrees/Manuscript/GraphonRegularMass.lean). It uses the continuum residual gap, finite profile counting, and the older finite small-character envelope. The new compact-cut route is audited separately and uses neither that alternative endpoint nor the old finite asymptotic envelope/far-mass endpoints. The existing Theorem A proof retains its finite route; the new graphon theorem independently reaches the same quantitative regular-mass input.
 
 ## Running the checks
 
@@ -48,11 +115,13 @@ In Bash (including Git Bash on Windows), run:
 bash verify.sh --fetch-cache
 ```
 
-This fetches the required mathlib cache, builds the project, audits its axioms, and checks ten manuscript statements and the one-triangle example. It also runs the four [exact finite regression scripts](verification/) using only the Python standard library: bicyclic-support examples, determinantal weights and sample torsion, relabeling and scalar moments, and weighted sampling and forest exposures. These are supplementary finite checks, not proofs of the asymptotic statements.
+This fetches the required mathlib cache, builds the project, audits its axioms, and checks the manuscript statements, both graphon routes, and the one-triangle example. It also runs the four [exact finite regression scripts](verification/) using only the Python standard library: bicyclic-support examples, determinantal weights and sample torsion, relabeling and scalar moments, and weighted sampling and forest exposures. These are supplementary finite checks, not proofs of the asymptotic statements.
 
 A successful run ends with `All four Python regression checks passed.` On later runs, use `bash verify.sh`. In Git Bash the script accepts either `python3` or `python`; set `PYTHON` to an executable path if you need to select a different installation.
 
 The audit checks each project declaration for dependencies outside `propext`, `Classical.choice`, and `Quot.sound`. It prints `AUDIT PASS` with the declaration counts on success. To inspect a statement in VS Code, open the project folder, open the manuscript type checks and use **Go to Definition** on its type or its proof.
+
+The [compact-cut route audit](verification/GraphonCutRoute.lean) traverses declaration types and proof bodies. It requires actual cut-space compactness, rate lower semicontinuity, the empirical upper Laplace theorem, and the appropriate continuum analytic estimates in the new endpoint proofs. It rejects the old finite asymptotic envelope, far-mass and regular-mass endpoints, the earlier alternative endpoint, and `sorryAx`. The [earlier kernel-route audit](verification/GraphonRoute.lean) separately documents that alternative's use of the finite small-character envelope.
 
 [GitHub Actions](.github/workflows/verify.yml) runs the same verification script on pushes and pull requests.
 

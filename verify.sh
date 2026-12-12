@@ -35,6 +35,8 @@ fi
 lake build
 lake env lean Audit.lean
 lake env lean verification/ManuscriptClaims.lean
+lake env lean verification/GraphonRoute.lean
+lake env lean verification/GraphonCutRoute.lean
 lake env lean examples/OneTriangle.lean
 for check in check_bicyclic check_manuscript check_relabel check_revision; do
   printf '\nRunning %s.py\n' "$check"

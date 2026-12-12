@@ -4,7 +4,9 @@ import Hypertrees
 The paper audit asks the elaborator for each full statement with no
 unproved mathematical input. An unresolved claim causes a nonzero exit.
 The checks cover the main results, equal weights, quantitative estimates,
-and the continuum cubic obstruction under its stated hypotheses.
+the original compact-cut/upper-Laplace route, and the earlier quantitative
+measurable-kernel alternative. Generic lemmas retain their stated inputs;
+the actual cut-space and empirical-law results below have none left open.
 -/
 
 namespace Hypertrees.Manuscript
@@ -83,5 +85,93 @@ example {Ω G A : Type*} [MeasurableSpace Ω] [AddCommGroup G] [Fintype G]
 #print axioms surjection_moment_rate
 #print axioms scalar_surjection_moment_rate
 #print axioms Graphon.far_character_gap
+
+-- Quantitative measurable-kernel alternative: no compactness or LDP input.
+example {Ω G : Type*} [MeasurableSpace Ω] [AddCommGroup G] [Fintype G]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (W : Graphon.Kernel Ω G)
+    (hW : Graphon.Symmetric μ W) (χ : AddChar G ℂ) {η τ : ℝ}
+    (hτ : 0 < τ) (hE : η^2 ≤ Graphon.energy μ W χ)
+    (hT : Graphon.cubicTrace μ W χ ≤ 1-τ) :
+    (η^2*τ/3)^2 / (Fintype.card G : ℝ) ≤ Graphon.residualEnergy μ W :=
+  Graphon.residualEnergy_ge_of_cubicTrace μ W hW χ hτ hE hT
+
+-- Actual cochain far mass; the exponent is positive for every ρ,η > 0.
+example {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
+    {p : ℕ} [Fact p.Prime] (hG : IsAddPGroup p G) {ρ η : ℝ}
+    (hρ : 0 < ρ) (hη : 0 < η) :
+    ∀ᶠ n : ℕ in atTop, CochainWeightPolynomial.farRegularMass p ρ η n G ≤
+      Real.exp (-GraphonFarMass.gap G η ρ/32*((n : ℝ)+1)^2) :=
+  GraphonFarMass.farRegularMass_eventually_le hG hρ hη
+
+-- The kernel far bound and the existing finite small-character envelope.
+example {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
+    {p : ℕ} [Fact p.Prime] (hG : IsAddPGroup p G) (hq : 2 ≤ Fintype.card G) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ ρ : ℝ, 0 < ρ → ρ ≤ 1/8 → ∀ᶠ n : ℕ in atTop,
+      |CochainWeightPolynomial.regularMass p ρ n G - 1| ≤ C / ((n : ℝ)+1)^4 :=
+  Graphon.regular_mass_fourth_via_kernel_gap hG hq
+
+-- The manuscript's triangle-distribution regularity, with the same constant.
+example {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
+    {p : ℕ} [Fact p.Prime] (hG : IsAddPGroup p G) (hq : 2 ≤ Fintype.card G) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ ρ : ℝ, 0 < ρ → ρ ≤ 1/4 → ∀ᶠ n : ℕ in atTop,
+      |triangleRegularMass p ρ n G - 1| ≤ C / ((n : ℝ)+1)^4 :=
+  Graphon.triangle_regular_mass_fourth_via_kernel_gap hG hq
+
+#print axioms Graphon.residualEnergy_ge_of_cubicTrace
+#print axioms GraphonFarMass.farRegularMass_eventually_le
+#print axioms Graphon.regular_mass_fourth_via_kernel_gap
+#print axioms Graphon.triangle_regular_mass_fourth_via_kernel_gap
+
+-- Actual compact quotient of symmetric probability kernels on the unit interval.
+example {G : Type*} [AddCommGroup G] [Fintype G] :
+    CompactSpace (Graphon.CutGraphon G) := inferInstance
+
+example {G : Type*} [AddCommGroup G] [Fintype G] :
+    LowerSemicontinuous (Graphon.rateQ (G := G)) := Graphon.lowerSemicontinuous_rateQ
+
+-- Upper Laplace bound for the actual empirical law; no LDP premise.
+example {G : Type*} [AddCommGroup G] [Fintype G]
+    (K : Set (Graphon.CutGraphon G)) (hK : IsClosed K)
+    (Ψ : Graphon.CutGraphon G → ℝ) (hΨ : Continuous Ψ)
+    (b : ℝ) (hbound : ∀ W ∈ K, Ψ W ≤ Graphon.rateQ W + b)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop,
+      (UniformCochains.law (n+1) G).expect (fun f =>
+        if Graphon.empirical f ∈ K then
+          Real.exp (((n : ℝ)+1)^2 * Ψ (Graphon.empirical f)) else 0) ≤
+        Real.exp ((b+ε)*((n : ℝ)+1)^2) :=
+  Graphon.empirical_laplace_upper K hK Ψ hΨ b hbound hε
+
+-- The continuum small-character comparison uses the actual L² integral operators.
+example {Ω G : Type*} [MeasurableSpace Ω] [AddCommGroup G] [Fintype G]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (W : Graphon.Kernel Ω G)
+    {r : ℝ} (hr : 0 ≤ r)
+    (hbound : ∀ χ : AddChar G ℂ, χ ≠ 0 → ‖Graphon.characterOperator μ W χ‖ ≤ r) :
+    Graphon.analyticFunctional μ W ≤
+      4 * ((Fintype.card G : ℝ)*r + (Fintype.card G : ℝ)^2*r^2) * Graphon.rate μ W :=
+  Graphon.analyticFunctional_le_rate μ W hr hbound
+
+-- Both analytic branches now pass through the actual compact-cut upper Laplace bound.
+example {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
+    {p : ℕ} [Fact p.Prime] (hG : IsAddPGroup p G) {ρ η : ℝ}
+    (hρ : 0 < ρ) (hη : 0 < η) :
+    ∀ᶠ n : ℕ in atTop, CochainWeightPolynomial.farRegularMass p ρ η n G ≤
+      Real.exp (-GraphonCutFarMass.gap G η ρ/64*((n : ℝ)+1)^2) :=
+  GraphonCutFarMass.farRegularMass_eventually_le hG hρ hη
+
+example {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
+    {p : ℕ} [Fact p.Prime] (hG : IsAddPGroup p G) (hq : 2 ≤ Fintype.card G) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ ρ : ℝ, 0 < ρ → ρ ≤ 1/8 → ∀ᶠ n : ℕ in atTop,
+      |CochainWeightPolynomial.regularMass p ρ n G - 1| ≤ C / ((n : ℝ)+1)^4 :=
+  Graphon.regular_mass_fourth_via_cut_laplace hG hq
+
+example {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
+    {p : ℕ} [Fact p.Prime] (hG : IsAddPGroup p G) (hq : 2 ≤ Fintype.card G) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ ρ : ℝ, 0 < ρ → ρ ≤ 1/4 → ∀ᶠ n : ℕ in atTop,
+      |triangleRegularMass p ρ n G - 1| ≤ C / ((n : ℝ)+1)^4 :=
+  Graphon.triangle_regular_mass_fourth_via_cut_laplace hG hq
+
+#print axioms Graphon.regular_mass_fourth_via_cut_laplace
+#print axioms Graphon.triangle_regular_mass_fourth_via_cut_laplace
 
 end Hypertrees.Manuscript

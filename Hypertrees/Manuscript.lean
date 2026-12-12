@@ -23,3 +23,6 @@ import Hypertrees.Manuscript.BoundaryLimit
 import Hypertrees.Manuscript.UniformMissing
 import Hypertrees.Manuscript.SurjectionMomentRates
 import Hypertrees.Manuscript.GraphonTrace
+import Hypertrees.Manuscript.GraphonCompactGap
+import Hypertrees.Manuscript.GraphonRegularMass
+import Hypertrees.Manuscript.GraphonCutRegularMass
