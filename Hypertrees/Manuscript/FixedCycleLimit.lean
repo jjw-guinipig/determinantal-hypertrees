@@ -1,5 +1,5 @@
 import Hypertrees.Manuscript.DistinguishedEdge
-import Hypertrees.DenseRegularMass
+import Hypertrees.Manuscript.GraphonCutRegularMass
 
 open scoped Classical BigOperators Topology
 open Filter
@@ -72,7 +72,8 @@ private theorem fourier_limit_distinguished (hp : Odd p) (hG : IsAddPGroup p G)
   let R := fun m => ∑ c : SurjectiveClass (N m) G, regularWeight p ρ (N m) c
   let S := fun m => ∑ c : SurjectiveClass (N m) G, exceptionalWeight p ρ (N m) c
   have hR : Tendsto R atTop (𝓝 1) :=
-    (regularWeight_mass_tendsto_one hG hρ (le_refl _) (Fintype.one_lt_card (α := G))).comp hi
+    (Graphon.regularWeight_mass_tendsto_one_via_cut_laplace
+      hG hρ (le_refl _) (Fintype.one_lt_card (α := G))).comp hi
   have hS : Tendsto S atTop (𝓝 0) := by
     have he (m) : S m = (∑ c : SurjectiveClass (N m) G, allWeight c) - R m := by
       apply eq_sub_of_add_eq
@@ -94,7 +95,8 @@ private theorem fourier_limit_distinguished (hp : Odd p) (hG : IsAddPGroup p G)
   have hη : 0 < η := by dsimp [η]; linarith
   let F := fun m => ∑ c : SurjectiveClass (N m) G,
     if η ≤ CochainClass.characterNorm c.val then regularWeight p ρ (N m) c else 0
-  have hF : Tendsto F atTop (𝓝 0) := (regularWeight_far_tendsto_zero hG hρ hη).comp hi
+  have hF : Tendsto F atTop (𝓝 0) :=
+    (Graphon.regularWeight_far_tendsto_zero_via_cut_laplace hG hρ hη).comp hi
   have hu : Tendsto (fun m => (η + err m) * R m + F m + S m) atTop (𝓝 η) := by
     simpa using ((((tendsto_const_nhds (x := η)).add herr).mul hR).add hF).add hS
   filter_upwards [(tendsto_order.mp hu).2 ε (by dsimp [η]; linarith)] with m hm

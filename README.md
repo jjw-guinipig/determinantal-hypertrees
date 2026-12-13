@@ -2,7 +2,7 @@
 
 The Lean development here accompanies Jiwan Jung’s paper *Cohen–Lenstra statistics for determinantal 2-hypertrees* ([arXiv:2612.16909](https://arxiv.org/abs/2612.16909)). It gives kernel-checked proofs of Theorem A, Corollary B, Proposition 3.1, and the quantitative estimates in Lemmas 3.2 and 4.1.
 
-These are complete formal proofs of the listed statements, not a line-by-line formalization of every argument in the manuscript. The finite cochain route reaches the main results in Lean. Version 1.0.1 also completes the compact-cut/upper-Laplace graphon route in §4.1 through the quantitative regular-mass estimate, including the manuscript's triangle-distribution regularity. The actual cut quotient, compactness, continuity, entropy rate, and empirical upper large-deviation bound are proved; none is an unproved input to the final estimate. The axiom audit permits only `propext`, `Classical.choice`, and `Quot.sound`.
+These are complete formal proofs of the listed statements, not a line-by-line formalization of every argument in the manuscript. Version 1.0.2 connects the compact-cut/upper-Laplace graphon route to both parts of Theorem A through the regular-mass and far-weight limits, the exceptional-mass bootstrap, Proposition C, and fixed-cycle moments. The theorem statements and hypotheses are unchanged. The actual cut quotient, compactness, continuity, entropy rate, and empirical upper large-deviation bound are proved; none is an unproved input to the final estimate. The axiom audit permits only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## One triangle, two rank tests
 
@@ -19,11 +19,11 @@ Taking $u=0$ settles the Kahle–Newman conjecture for every odd prime.
 
 ## Reading the proof
 
-Start with the [manuscript type checks](verification/ManuscriptClaims.lean). The common input in §3 is Proposition 3.1. For $k$ fixed cycles with linearly independent edge columns modulo $p$, the expected number of surjections to $G$ killing all $k$ classes tends to $|G|^{-k}$. Applying this to the sampled boundaries controls the quotient moments. Applying it to differences of two tuples controls collisions between their projected boundary classes. The converse arguments detect rank loss with the scalar target $\mathbb F_p$. To trace Proposition 3.1 back to the estimates, see the [regular cochain mass](Hypertrees/DenseRegularMass.lean#L163) and the [small-support bound](Hypertrees/PositiveSmallSupport.lean#L150).
+Start with the [manuscript type checks](verification/ManuscriptClaims.lean). The common input in §3 is Proposition 3.1. For $k$ fixed cycles with linearly independent edge columns modulo $p$, the expected number of surjections to $G$ killing all $k$ classes tends to $|G|^{-k}$. Applying this to the sampled boundaries controls the quotient moments. Applying it to differences of two tuples controls collisions between their projected boundary classes. The converse arguments detect rank loss with the scalar target $\mathbb F_p$. To trace Proposition 3.1 back to the estimates, see the [compact-cut regular-mass and far-weight limits](Hypertrees/Manuscript/GraphonCutRegularMass.lean#L53) and the [small-support bound](Hypertrees/PositiveSmallSupport.lean#L150).
 
 | Paper | Statement | Proof |
 | --- | --- | --- |
-| Proposition 3.1, fixed-cycle moments | [FixedCycleMoments](Hypertrees/Manuscript/FixedCycles.lean#L30) | [fixedCycleMoments](Hypertrees/Manuscript/FixedCycleLimit.lean#L132) |
+| Proposition 3.1, fixed-cycle moments | [FixedCycleMoments](Hypertrees/Manuscript/FixedCycles.lean#L30) | [fixedCycleMoments](Hypertrees/Manuscript/FixedCycleLimit.lean#L134) |
 | Theorem A(a), filled homology | [TheoremAQuotient](Hypertrees/Manuscript/Model.lean#L68) | [Sufficiency](Hypertrees/Manuscript/FullRankApplications.lean#L63) · [Converse and equivalence](Hypertrees/Manuscript/QuotientConverse.lean#L227) |
 | Theorem A(b), conditional boundary law | [TheoremABoundary](Hypertrees/Manuscript/Model.lean#L73) | [Sufficiency](Hypertrees/Manuscript/FullRankApplications.lean#L140) · [Converse and equivalence](Hypertrees/Manuscript/BoundaryConverse.lean#L119) |
 | Corollary B, weighted missing faces | [CorollaryB](Hypertrees/Manuscript/WeightedSampling.lean#L83) | [General weights](Hypertrees/Manuscript/BoundaryConverse.lean#L125) · [Equal weights](Hypertrees/Manuscript/UniformMissing.lean#L75) |
@@ -32,7 +32,7 @@ In Corollary B the faces are drawn without replacement and oriented by vertex or
 
 ## Quantitative estimates
 
-Lemma 4.1 bounds the sum of the positive-degree coefficients of the mean determinant polynomial up to a fixed quadratic cutoff by $O_G(n^{-4})$. Lemma 3.2 gives $M_n(\mathcal R)=1+O_G(n^{-4})$ for each sufficiently small fixed regularity threshold. The original proofs use finite cochain estimates. Version 1.0.1 adds an independent graphon proof of the regular-mass estimate and shares the finite coefficient assembly between the two routes. [Finite statements and assembly](Hypertrees/QuantitativeEstimates.lean) · [Graphon endpoint](Hypertrees/Manuscript/GraphonCutRegularMass.lean)
+Lemma 4.1 bounds the sum of the positive-degree coefficients of the mean determinant polynomial up to a fixed quadratic cutoff by $O_G(n^{-4})$. Lemma 3.2 gives $M_n(\mathcal R)=1+O_G(n^{-4})$ for each sufficiently small fixed regularity threshold. The finite and compact-cut graphon proofs share the coefficient assembly. Version 1.0.1 introduced the graphon proof of the regular-mass estimate; version 1.0.2 uses its regular-mass and far-weight limits throughout the proof of Theorem A. [Finite statements and assembly](Hypertrees/QuantitativeEstimates.lean) · [Graphon endpoint](Hypertrees/Manuscript/GraphonCutRegularMass.lean)
 
 At the end of the proof of Proposition 3.1, the expected number of surjections to a fixed finite abelian $p$-group differs from one by $O_{G,\delta}(n^{-2+\delta})$ for $0<\delta<1$. For $G=\mathbb F_p$ the error is $O_p(n^{-2})$. The source includes both proofs for odd primes and the actual primary homology, with $n+1$ vertices in the Lean indexing. [Surjection moment rates](Hypertrees/Manuscript/SurjectionMomentRates.lean)
 
@@ -57,6 +57,7 @@ The modules below give the dependency order. Finite weak regularity, finite entr
 | Small-character entropy comparison and actual analytic envelope | [GraphonEntropyComparison](Hypertrees/Manuscript/GraphonEntropyComparison.lean), [GraphonCutAnalyticEnvelope](Hypertrees/Manuscript/GraphonCutAnalyticEnvelope.lean) |
 | Uniform far-character smoothing and actual Gaussian far mass | [GraphonFarSmoothing](Hypertrees/Manuscript/GraphonFarSmoothing.lean), [GraphonFarSet](Hypertrees/Manuscript/GraphonFarSet.lean), [GraphonCutFarMass](Hypertrees/Manuscript/GraphonCutFarMass.lean) |
 | Quantitative assembly and literal triangle regularity | [GraphonCutRegularMass](Hypertrees/Manuscript/GraphonCutRegularMass.lean), [GraphonRegularityBridge](Hypertrees/Manuscript/GraphonRegularityBridge.lean) |
+| Regular-weight limits, exceptional bootstrap, and final theorems | [GraphonCutRegularMass](Hypertrees/Manuscript/GraphonCutRegularMass.lean#L53), [CochainExceptionalMass](Hypertrees/CochainExceptionalMass.lean), [MarkedLimitFromSparse](Hypertrees/MarkedLimitFromSparse.lean), [FixedCycleLimit](Hypertrees/Manuscript/FixedCycleLimit.lean) |
 
 The upper Laplace theorem concerns the actual uniform cochain law. For every closed set $K$, continuous potential $\Psi$, real $b$ with $\Psi\le I+b$ on $K$, and $\varepsilon>0$, it proves, eventually,
 
@@ -86,7 +87,7 @@ $$
 
 Positive smoothing converts it into a uniform entropy gap on the closed far set. The upper Laplace theorem and the deterministic determinant comparison give, for every $\rho,\eta>0$, an eventual bound $\operatorname{farRegularMass}\le\exp(-gN^2/64)$, where `GraphonCutFarMass.gap G η ρ` is explicitly positive. This quantitative choice of the smoothing parameter strengthens the manuscript's compactness selection step; the proof does not need a separate lower-semicontinuity theorem for the singular extended relative-entropy defect.
 
-The final declarations are
+The quantitative endpoints are
 
 ```lean
 Graphon.regular_mass_fourth_via_cut_laplace
@@ -103,7 +104,7 @@ $$
 
 The second gives the corresponding assertion for `triangleRegularMass`, the manuscript's condition on the triangle law and every maximal subgroup, for $0<\rho\le1/4$. The proved regularity sandwich transports the same constant. In each assertion $C$ is independent of $\rho$; the eventual starting index may depend on $\rho$. Compactness, continuity, the upper LDP, and the two analytic estimates are proved dependencies, not hypotheses of these final declarations.
 
-The earlier quantitative measurable-kernel alternative remains available in [GraphonRegularMass](Hypertrees/Manuscript/GraphonRegularMass.lean). It uses the continuum residual gap, finite profile counting, and the older finite small-character envelope. The new compact-cut route is audited separately and uses neither that alternative endpoint nor the old finite asymptotic envelope/far-mass endpoints. The existing Theorem A proof retains its finite route; the new graphon theorem independently reaches the same quantitative regular-mass input.
+The earlier quantitative measurable-kernel alternative remains available in [GraphonRegularMass](Hypertrees/Manuscript/GraphonRegularMass.lean). It uses the continuum residual gap, finite profile counting, and the older finite small-character envelope. The compact-cut regular-mass and far-weight limits now supply the exceptional-mass bootstrap, Proposition C, fixed-cycle moments, and both parts of Theorem A. Their proof dependencies are audited through the final theorem declarations, excluding the earlier alternative and the finite asymptotic analytic endpoints. The separate quantitative surjection-moment rate theorems retain their finite estimates.
 
 ## Running the checks
 
@@ -121,7 +122,7 @@ A successful run ends with `All four Python regression checks passed.` On later 
 
 The audit checks each project declaration for dependencies outside `propext`, `Classical.choice`, and `Quot.sound`. It prints `AUDIT PASS` with the declaration counts on success. To inspect a statement in VS Code, open the project folder, open the manuscript type checks and use **Go to Definition** on its type or its proof.
 
-The [compact-cut route audit](verification/GraphonCutRoute.lean) traverses declaration types and proof bodies. It requires actual cut-space compactness, rate lower semicontinuity, the empirical upper Laplace theorem, and the appropriate continuum analytic estimates in the new endpoint proofs. It rejects the old finite asymptotic envelope, far-mass and regular-mass endpoints, the earlier alternative endpoint, and `sorryAx`. The [earlier kernel-route audit](verification/GraphonRoute.lean) separately documents that alternative's use of the finite small-character envelope.
+The [compact-cut route audit](verification/GraphonCutRoute.lean) traverses declaration types and proof bodies. It checks 14 roots, including the graphon endpoints, the three convergence bridges, Proposition C, fixed-cycle moments, both parts of Theorem A, and Corollary B. Each final root must depend on actual cut-space compactness, rate lower semicontinuity, the empirical upper Laplace theorem, both continuum analytic estimates, the quantitative regular-mass theorem, and the three convergence bridges. The audit rejects the old finite asymptotic envelope, far-mass and regular-mass endpoints and limits, the earlier alternative endpoint, and `sorryAx`. The [earlier kernel-route audit](verification/GraphonRoute.lean) separately documents that alternative's use of the finite small-character envelope.
 
 [GitHub Actions](.github/workflows/verify.yml) runs the same verification script on pushes and pull requests.
 

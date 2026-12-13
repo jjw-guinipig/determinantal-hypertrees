@@ -46,7 +46,7 @@ theorem markedLimit_of_smallSupport (hG : IsAddPGroup p G)
       have hh : 2 ≤ Nat.card G := by rw [hd]; omega
       simpa only [Nat.card_eq_fintype_card] using hh
     exact marked_limit_of_weight_estimates p hG ρ
-      (regularWeight_mass_tendsto_one hG hρ hρsmall hq)
-      (fun _ hη => regularWeight_far_tendsto_zero hG hρ hη) hex
+      (Manuscript.Graphon.regularWeight_mass_tendsto_one_via_cut_laplace hG hρ hρsmall hq)
+      (fun _ hη => Manuscript.Graphon.regularWeight_far_tendsto_zero_via_cut_laplace hG hρ hη) hex
 
 end Hypertrees.Hypertree

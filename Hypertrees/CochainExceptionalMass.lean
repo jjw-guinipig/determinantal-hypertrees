@@ -1,5 +1,6 @@
 import Hypertrees.CochainExceptionalCounts
 import Hypertrees.CochainSmallMoments
+import Hypertrees.Manuscript.GraphonCutRegularMass
 
 /-! The exceptional-moment bootstrap for actual random hypertrees.
 The sole asymptotic input left here is the explicitly stated small-support
@@ -116,7 +117,8 @@ theorem exceptionalMass_tendsto_zero_of_small (hG : IsAddPGroup p G)
     have hp := (Fact.out : p.Prime).two_le
     have hpow := Nat.le_self_pow hk.ne' p
     omega
-  have hR := regularMass_tendsto_one (residueTuple_isAddPGroup p (2*d)) hρ hρsmall hq
+  have hR := Manuscript.Graphon.regularMass_tendsto_one_via_cut_laplace
+    (residueTuple_isAddPGroup p (2*d)) hρ hρsmall hq
   have hL := smallMoment_tendsto_one hρ.le (2*d) hsmall
   have hu := ((hR.const_mul 2).add (hL.const_mul ((2*(p : ℝ)^(2*d))^(2*d)))).sqrt.mul
     (hL.sub (tendsto_const_nhds (x := (1 : ℝ)))).sqrt
